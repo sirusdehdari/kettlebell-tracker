@@ -10,7 +10,7 @@
 // Everything with data-muscle="<MUSCLE_KEYS value>" is colorable via
 // colorBodyMap(); plain silhouette shapes are never touched by JS.
 
-function renderBodyMapSVG() {
+function renderBodyMapSVG() { // KARTA:kroppskarta-svg
   const silhouette = `
     <ellipse class="silhouette" cx="120" cy="24" rx="19" ry="21"/>
     <rect class="silhouette" x="106" y="42" width="28" height="14" rx="7"/>
@@ -82,7 +82,7 @@ function renderBodyMapSVG() {
   `;
 }
 
-function colorBodyMap(svgRoot, muscleUnion) {
+function colorBodyMap(svgRoot, muscleUnion) { // KARTA:kroppskarta-farg
   if (!svgRoot) return;
   MUSCLE_KEYS.forEach(key => {
     const els = svgRoot.querySelectorAll(`[data-muscle="${key}"]`);
@@ -93,7 +93,7 @@ function colorBodyMap(svgRoot, muscleUnion) {
   });
 }
 
-function setBodyMapView(svgRoot, view) {
+function setBodyMapView(svgRoot, view) { // KARTA:kroppskarta-sida
   if (!svgRoot) return;
   svgRoot.querySelector('[data-view="front"]').style.display = view === 'front' ? '' : 'none';
   svgRoot.querySelector('[data-view="back"]').style.display = view === 'back' ? '' : 'none';

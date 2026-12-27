@@ -2,7 +2,7 @@
 // warnings.js and bodymap.js. Keep this the single source of truth for these
 // enums rather than redefining muscle/equipment/category names elsewhere.
 
-const MUSCLE_GROUPS = [
+const MUSCLE_GROUPS = [ // KARTA:muskelgrupper
   { key: 'chest', label: 'Chest' },
   { key: 'lats', label: 'Lats / Upper back' },
   { key: 'lower-back', label: 'Lower back' },
@@ -41,7 +41,7 @@ const CATEGORY_LABELS = {
 
 const IMPACT_LEVELS = ['low', 'moderate', 'high'];
 
-const DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']; // KARTA:dagar
 const DAY_LABELS = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
 const DAY_LABELS_SHORT = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
 

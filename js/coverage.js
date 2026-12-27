@@ -11,7 +11,7 @@ function getMovementMuscles(movement) {
 
 // Movements missing from the library (e.g. deleted, or referenced by data
 // from an older install) are skipped instead of crashing every muscle view.
-function getExerciseMuscles(exercise, movementsById) {
+function getExerciseMuscles(exercise, movementsById) { // KARTA:ovningens-muskler
   const sets = exercise.movementIds
     .map(id => movementsById[id])
     .filter(Boolean)
@@ -26,7 +26,7 @@ function getActivityMuscles(activity) {
 // Union of everything scheduled on one day: complex exercises (only active
 // ones matter for coverage — future/blocked exercises don't affect the live
 // program) + all assigned activities.
-function getDayMuscles(view, dayKey) {
+function getDayMuscles(view, dayKey) { // KARTA:dagens-muskler
   const day = view.schedule[dayKey];
   const sets = [];
   if (!day) return mergeMuscleSets(sets);
@@ -44,7 +44,7 @@ function getDayMuscles(view, dayKey) {
 }
 
 // { [muscleKey]: { primaryDays: [dayKey,...], secondaryDays: [dayKey,...], primaryCount, secondaryCount } }
-function getWeeklyCoverage(view) {
+function getWeeklyCoverage(view) { // KARTA:veckotackning
   const table = Object.fromEntries(MUSCLE_KEYS.map(k => [k, { primaryDays: [], secondaryDays: [] }]));
   DAY_ORDER.forEach(dayKey => {
     const { primary, secondary } = getDayMuscles(view, dayKey);

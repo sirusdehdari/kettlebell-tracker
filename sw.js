@@ -1,7 +1,7 @@
-const CACHE_NAME = 'kbtracker-v3';
+const CACHE_NAME = 'kbtracker-v3'; // KARTA:sw-cache
 // Every entry must exist on the server: cache.addAll() rejects the whole
 // install if a single file 404s.
-const ASSETS = [
+const ASSETS = [ // KARTA:sw-filer
   './',
   './index.html',
   './manifest.json',
@@ -22,7 +22,7 @@ const ASSETS = [
 // cache: 'reload' bypasses the browser's HTTP cache (GitHub Pages lets it
 // keep files for ~10 minutes), so a new version is never installed with the
 // previous version's files.
-self.addEventListener('install', (event) => {
+self.addEventListener('install', (event) => { // KARTA:sw-install
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' }))))
@@ -40,7 +40,7 @@ self.addEventListener('activate', (event) => {
 
 // Network-first: always fetch the latest version when online (so a single
 // reload shows updates), fall back to cache only when offline at the gym.
-self.addEventListener('fetch', (event) => {
+self.addEventListener('fetch', (event) => { // KARTA:sw-hamtning
   if (event.request.method !== 'GET') return;
   event.respondWith(
     fetch(event.request)

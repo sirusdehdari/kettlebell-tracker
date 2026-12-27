@@ -13,7 +13,7 @@
 // so the migration in app.js adds them if missing; first-release items (no
 // seedVersion) that are missing were deleted on purpose and stay deleted.
 
-const MOVEMENTS = {
+const MOVEMENTS = { // KARTA:rorelser
   'two-hand-swing': {
     id: 'two-hand-swing', name: 'Two-hand swing',
     primaryMuscles: ['glutes', 'hamstrings'], secondaryMuscles: ['lower-back', 'forearms', 'abs'],

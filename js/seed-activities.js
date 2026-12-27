@@ -3,7 +3,7 @@
 // calisthenics, and cardio/sport. One library, filterable by `category`.
 // Draft muscle/impact tags — review/correct through the app afterward.
 
-const ACTIVITIES = {
+const ACTIVITIES = { // KARTA:aktiviteter
   // ---- strength-extra ----
   'kb-plank-drag': {
     id: 'kb-plank-drag', name: 'KB plank drag', category: 'strength-extra',

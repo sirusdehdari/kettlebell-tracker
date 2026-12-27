@@ -4,7 +4,7 @@
 // current program as of when that document was written; edit through the
 // app from here on rather than this file.
 
-const EXERCISES = {
+const EXERCISES = { // KARTA:ovningar
   'two-hand-swing-ex': {
     id: 'two-hand-swing-ex', name: 'Two-hand swing', movementIds: ['two-hand-swing'],
     status: 'active', blockerNote: null, replacesExerciseId: null
@@ -209,7 +209,7 @@ const EXERCISES = {
   }
 };
 
-const WEEKLY_SCHEDULE = {
+const WEEKLY_SCHEDULE = { // KARTA:program-1-seed
   mon: {
     complex: {
       exerciseIds: ['two-hand-swing-ex', 'clean-to-squat-to-press', 'gorilla-rows', 'high-pull-ex', 'around-the-world-to-catch'],
@@ -304,7 +304,7 @@ const WEEKLY_SCHEDULE = {
   }
 };
 
-const PENDING_CHANGES_SEED = [
+const PENDING_CHANGES_SEED = [ // KARTA:vantande-andringar
   {
     id: 'pending-wed-ex4-rename', createdAt: '2026-07-21T00:00:00.000Z',
     targetType: 'exercise', targetId: 'pullover-to-triceps-extension',
@@ -328,7 +328,7 @@ const PENDING_CHANGES_SEED = [
 // Built for: no snatches or one-hand cleans (nor anything needing a one-hand
 // clean into the rack), no overhead squats, no pushups on bells (right
 // shoulder), one bell weight per complex, 20-minute AMRAP.
-const PROGRAM_2_COMPLEXES = {
+const PROGRAM_2_COMPLEXES = { // KARTA:program-2-komplex
   mon: {
     exerciseIds: ['dead-stop-swing-ex', 'horn-curl-to-reverse-lunge-to-press', 'rdl-to-farmers-carry', 'bench-supported-row-ex'],
     targetWeightKg: 20,
@@ -361,14 +361,14 @@ const PROGRAM_2_COMPLEXES = {
 // load (adductors; hamstrings as knee flexors). Their start is staggered.
 // Monday, after the complex: the day furthest from the football on Thursday
 // and at the weekend (soreness from both peaks a day or two later).
-const PROGRAM_2_ACTIVITY_CHANGES = [
+const PROGRAM_2_ACTIVITY_CHANGES = [ // KARTA:program-2-extra
   { dayKey: 'mon', activityId: 'copenhagen-plank', replaceActivityId: null, timing: 'after' },
   { dayKey: 'mon', activityId: 'nordic-hamstring-curl', replaceActivityId: null, timing: 'after' }
 ];
 
 // Appended to the copied day note in Program 2, so the staggered start is
 // visible on the day page without opening How to.
-const PROGRAM_2_DAY_NOTES = {
+const PROGRAM_2_DAY_NOTES = { // KARTA:program-2-dagnoter
   mon: 'New in Program 2: nothing extra in week 1. Copenhagen plank from week 2 (knee on the bench, 1 × 5–8 per side); Nordic curls from week 3–4 (1 × 3, partial range), only once the Copenhagen leaves no soreness. Details under How to.'
 };
 
@@ -384,7 +384,7 @@ const PROGRAM_2_DAY_NOTES = {
 //   replaceExercise {from, to}   replaceActivity {from, to}   addActivity {activityId, timing}
 //   removeActivity {activityId}  moveActivity {activityId, toDay}
 //   replaceNoteText {from, to}   appendNote {text}   replaceFocusText {from, to}   appendFocusText {text}
-const PROGRAM_UPDATES = [
+const PROGRAM_UPDATES = [ // KARTA:programuppdateringar-data
   {
     // Program 1 as actually run, the real cardio week (basketball Tuesday;
     // football Thursday, Saturday and Sunday), Program 2's Wednesday swing to

@@ -8,7 +8,7 @@ function dayHasComplexOrActivities(day) {
   return !!day.complex || day.activities.length > 0;
 }
 
-function checkDayRedundancy(view, dayKey) {
+function checkDayRedundancy(view, dayKey) { // KARTA:varning-dubbel
   const day = view.schedule[dayKey];
   if (!dayHasComplexOrActivities(day)) return [];
   const contributors = {}; // muscleKey -> [labels]
@@ -37,7 +37,7 @@ function checkDayRedundancy(view, dayKey) {
   return warnings;
 }
 
-function checkWeeklyGaps(weeklyCoverage) {
+function checkWeeklyGaps(weeklyCoverage) { // KARTA:varning-lucka
   return Object.entries(weeklyCoverage)
     .filter(([, row]) => row.primaryCount === 0)
     .map(([muscle]) => ({
@@ -46,7 +46,7 @@ function checkWeeklyGaps(weeklyCoverage) {
     }));
 }
 
-function checkHighImpactClash(view, dayKey) {
+function checkHighImpactClash(view, dayKey) { // KARTA:varning-belastning
   const day = view.schedule[dayKey];
   const highImpact = day.activities
     .map(a => view.activities[a.activityId])
@@ -60,7 +60,7 @@ function checkHighImpactClash(view, dayKey) {
   return [];
 }
 
-function checkAdjacentDayOverlap(view) {
+function checkAdjacentDayOverlap(view) { // KARTA:varning-intilliggande
   const warnings = [];
   for (let i = 0; i < DAY_ORDER.length; i++) {
     const dayA = DAY_ORDER[i];
@@ -78,7 +78,7 @@ function checkAdjacentDayOverlap(view) {
   return warnings;
 }
 
-function getAllWarnings(view) {
+function getAllWarnings(view) { // KARTA:varningar
   const weeklyCoverage = getWeeklyCoverage(view);
   return [
     ...DAY_ORDER.flatMap(d => checkDayRedundancy(view, d)),

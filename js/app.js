@@ -1,11 +1,11 @@
 // The key name predates the programs split; the shape of the data inside is
 // versioned by meta.schemaVersion and upgraded by migrateState().
-const STORAGE_KEY = 'kbapp_state_v1';
+const STORAGE_KEY = 'kbapp_state_v1'; // KARTA:lagring-nycklar
 // Per-device view preference (which tab was open last) — not program data,
 // so it lives outside the backed-up state.
 const UI_KEY = 'kbapp_ui_v1';
 // v3: v2 plus meta.appliedUpdates (PROGRAM_UPDATES applied to existing data).
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 3; // KARTA:schemaversion
 const PRE_MIGRATION_BACKUP_KEY = `kbapp_backup_before_v${SCHEMA_VERSION}`;
 
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
@@ -24,7 +24,7 @@ const LOCKED_NOTICE = 'Your saved data could not be read, and there was no room 
 // on a blank page. Check for what this release needs from each script, and
 // that the seed files belong together; if not, touch no data, say so, and
 // reload when reopened.
-if ([typeof DAY_ORDER, typeof MOVEMENTS, typeof ACTIVITIES, typeof EXERCISES, typeof PROGRAM_2_COMPLEXES,
+if ([typeof DAY_ORDER, typeof MOVEMENTS, typeof ACTIVITIES, typeof EXERCISES, typeof PROGRAM_2_COMPLEXES, // KARTA:startskydd
   typeof PROGRAM_2_ACTIVITY_CHANGES, typeof PROGRAM_2_DAY_NOTES, typeof PROGRAM_UPDATES, typeof getWeeklyCoverage,
   typeof getAllWarnings, typeof renderBodyMapSVG].includes('undefined') || !seedFilesBelongTogether()) {
   document.addEventListener('DOMContentLoaded', () => {
@@ -41,7 +41,7 @@ let state = loadState();
 // seed-movements.js and seed-activities.js (an older copy of either lacks
 // what this release added). Only reads the seed globals, so it is safe to call
 // before anything else in this file has run; anything unexpected counts as no.
-function seedFilesBelongTogether() {
+function seedFilesBelongTogether() { // KARTA:seedfiler-hor-ihop
   try {
     const activityIds = [
       ...Object.values(WEEKLY_SCHEDULE).flatMap(day => (day.activities || []).map(a => a.activityId)),
@@ -70,7 +70,7 @@ function allSeedIds() {
 // extras and day-note additions), and each new complex uses the same bell
 // weight as Program 1's complex that day (the user adjusts those, e.g.
 // Monday went 20 -> 16 kg after an injury).
-function buildProgram2Schedule(baseSchedule) {
+function buildProgram2Schedule(baseSchedule) { // KARTA:bygg-program-2
   const schedule = clone(baseSchedule || {});
   DAY_ORDER.forEach(d => {
     const day = schedule[d] || (schedule[d] = { complex: null, activities: [], notes: '' });
@@ -110,7 +110,7 @@ function buildProgram2Schedule(baseSchedule) {
 // e.g. a seed item an older install never received. Restore those from the
 // seeds. Must never throw: a throw would make loadState treat the data as
 // unreadable.
-function repairProgramReferences(s) {
+function repairProgramReferences(s) { // KARTA:laga-referenser
   const lib = seedLibraries();
   const restore = (group, id) => { if (id && !s[group][id] && lib[group][id]) s[group][id] = clone(lib[group][id]); };
   s.programs.forEach(p => DAY_ORDER.forEach(d => {
@@ -123,7 +123,7 @@ function repairProgramReferences(s) {
   });
 }
 
-function normalizeDays(s) {
+function normalizeDays(s) { // KARTA:normalisera-dagar
   s.programs.forEach(p => {
     p.schedule = p.schedule || {};
     DAY_ORDER.forEach(d => {
@@ -140,7 +140,7 @@ function normalizeDays(s) {
 // are assumed to have received every first-release item, so a first-release
 // item that's missing now was deleted on purpose and must not come back;
 // only items tagged seedVersion >= 2 are added to them.
-function mergeSeedLibrary(s) {
+function mergeSeedLibrary(s) { // KARTA:seed-sammanslagning
   const offered = Array.isArray(s.meta.seededIds) ? new Set(s.meta.seededIds) : null;
   Object.entries(seedLibraries()).forEach(([group, lib]) => {
     s[group] = s[group] || {};
@@ -168,7 +168,7 @@ function mergeSeedLibrary(s) {
 // holds edits made there. Adopt them before anything below normalizes or
 // repairs Program 1 (otherwise e.g. an exercise deleted there would be
 // restored from the seeds).
-function adoptLegacyScheduleEdits(s) {
+function adoptLegacyScheduleEdits(s) { // KARTA:aldre-versions-andringar
   const program1 = s.programs.find(p => p.id === 'program-1') || s.programs[0];
   if (s.schedule && typeof s.schedule === 'object' && JSON.stringify(s.schedule) !== JSON.stringify(program1.schedule)) {
     program1.schedule = s.schedule;
@@ -178,7 +178,7 @@ function adoptLegacyScheduleEdits(s) {
 // Brings saved data (current or older shape, including imported backups) up
 // to the current shape without losing anything the user entered. Returns
 // null when the data isn't from this app at all.
-function migrateState(s) {
+function migrateState(s) { // KARTA:migrering
   if (!s || typeof s !== 'object' || !s.movements || !s.exercises) return null;
   if (!Array.isArray(s.programs)) {
     if (!s.schedule) return null;
@@ -209,7 +209,7 @@ function migrateState(s) {
 // in meta.appliedUpdates (kept by older releases too, so a rollback can't
 // make one run twice). Must never throw (see repairProgramReferences): a step
 // that can't apply leaves its day as it is.
-function applyProgramUpdates(s) {
+function applyProgramUpdates(s) { // KARTA:programuppdateringar
   const applied = new Set(Array.isArray(s.meta.appliedUpdates) ? s.meta.appliedUpdates : []);
   PROGRAM_UPDATES.forEach(update => {
     if (applied.has(update.id)) return;
@@ -225,7 +225,7 @@ function applyProgramUpdates(s) {
 
 // One step: acts only when the day still looks as expected (the exercise to
 // replace is there, the activity to add isn't, ...).
-function applyProgramStep(schedule, step) {
+function applyProgramStep(schedule, step) { // KARTA:programuppdatering-steg
   const day = schedule[step.day];
   const has = (d, id) => d.activities.some(a => a && a.activityId === id);
   const at = id => day.activities.findIndex(a => a && a.activityId === id);
@@ -311,12 +311,12 @@ function replaceTextOnce(text, from, to) {
 // 1 means an older copy of the app — e.g. a stale cached app.js served
 // offline — still reads the data instead of starting over and overwriting it.
 // This release always stores the two identical (same object in memory).
-function keepLegacyKeys(s) {
+function keepLegacyKeys(s) { // KARTA:legacy-spegel
   s.schedule = (s.programs.find(p => p.id === 'program-1') || s.programs[0]).schedule;
   if (!Array.isArray(s.history)) s.history = [];
 }
 
-function freshState() {
+function freshState() { // KARTA:ny-installation
   const program1 = clone(WEEKLY_SCHEDULE);
   const s = {
     // The seeds already include every program update.
@@ -335,7 +335,7 @@ function freshState() {
   return s;
 }
 
-function loadState() {
+function loadState() { // KARTA:lasa-data
   let raw = null;
   try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { /* storage unavailable */ }
   if (!raw) return freshState();
@@ -373,7 +373,7 @@ function loadState() {
 
 // Tells the user, once, what loadState() found. In locked mode this notice
 // is also saveState()'s "not saved" alert, so that isn't repeated.
-function showLoadNotice() {
+function showLoadNotice() { // KARTA:lasmeddelande
   if (!loadNotice) return;
   const message = loadNotice;
   loadNotice = null;
@@ -381,7 +381,7 @@ function showLoadNotice() {
   alert(message);
 }
 
-function saveState() {
+function saveState() { // KARTA:spara-data
   if (storageLocked) {
     unsavedChanges = true;
     if (!saveFailureReported) { saveFailureReported = true; alert(LOCKED_NOTICE); }
@@ -400,7 +400,7 @@ function saveState() {
   }
 }
 
-function loadUiPrefs() {
+function loadUiPrefs() { // KARTA:ui-val
   try { return JSON.parse(localStorage.getItem(UI_KEY)) || {}; } catch (e) { return {}; }
 }
 
@@ -418,12 +418,12 @@ function currentProgram() { return getProgram(currentProgramId) || state.program
 
 // What coverage.js / warnings.js work on: the shared libraries plus one
 // program's week.
-function programView(program) {
+function programView(program) { // KARTA:programvy-data
   return { movements: state.movements, exercises: state.exercises, activities: state.activities, schedule: program.schedule };
 }
 
 // Drops saved kg/reps notes for things no longer on the day.
-function pruneMemos(day) {
+function pruneMemos(day) { // KARTA:rensa-anteckningar
   const keep = new Set([
     ...(day.complex ? day.complex.exerciseIds.map(id => `ex:${id}`) : []),
     ...day.activities.map(a => `act:${a.activityId}`)
@@ -459,13 +459,13 @@ function exerciseSubLabel(exercise) {
 
 // No bell involved (e.g. a floor pushup): gets a reps box only, like the
 // bodyweight extras. A custom exercise without movements keeps its kg box.
-function isBodyweightOnly(exercise) {
+function isBodyweightOnly(exercise) { // KARTA:kroppsvikt-utan-kg
   return exercise.movementIds.length > 0 && exercise.movementIds.every(id => (state.movements[id] || {}).equipment === 'bodyweight');
 }
 
 // Optional how-to text on an exercise or activity, collapsed by default so
 // the day page stays short once the movements are familiar.
-function howToHtml(notes) {
+function howToHtml(notes) { // KARTA:how-to
   return notes ? `<details class="how-to"><summary>How to</summary><p>${notes}</p></details>` : '';
 }
 
@@ -479,7 +479,7 @@ function kgText(value) {
   return value === undefined || value === null || value === '' ? '' : String(value).replace('.', ',');
 }
 
-function memoInputsHtml(memoKey, memo, { weight, reps, weightPlaceholder }) {
+function memoInputsHtml(memoKey, memo, { weight, reps, weightPlaceholder }) { // KARTA:kg-reps-falt
   const values = memo || {};
   const fields = [];
   if (weight) fields.push(`<label class="memo-field"><input type="text" inputmode="decimal" autocomplete="off" data-memo-key="${memoKey}" data-memo-field="weightKg" value="${kgText(values.weightKg)}" placeholder="${kgText(weightPlaceholder)}" aria-label="kg"><span>kg</span></label>`);
@@ -487,7 +487,7 @@ function memoInputsHtml(memoKey, memo, { weight, reps, weightPlaceholder }) {
   return fields.length ? `<div class="memo-inputs">${fields.join('')}</div>` : '';
 }
 
-function updateMemo(program, dayKey, input) {
+function updateMemo(program, dayKey, input) { // KARTA:spara-kg-reps
   const day = program.schedule[dayKey];
   if (!day) return;
   const key = input.dataset.memoKey, field = input.dataset.memoField;
@@ -510,7 +510,7 @@ function updateMemo(program, dayKey, input) {
 // the DOM incrementally — avoids the "select has no options yet" class of
 // bugs entirely, since nothing is ever queried before its content exists.
 
-function wireOrderedPicker(config) {
+function wireOrderedPicker(config) { // KARTA:ordnad-valjare
   let current = config.initial.map(x => ({ ...x }));
   let activeCategory = 'all';
 
@@ -627,7 +627,7 @@ function wireOrderedPicker(config) {
 // ---------- NAVIGATION ----------
 // currentView: 'program' (a program's week) | 'day' | 'muscles' | 'more'
 
-let currentView = 'program';
+let currentView = 'program'; // KARTA:navigeringslage
 let currentProgramId = 'program-1';
 let selectedDayKey = null;
 let muscleViewState = { selectedDay: 'week', side: 'front' };
@@ -660,11 +660,11 @@ function programTabIcon(index) { return index < 9 ? `${index + 1}️⃣` : '📅
 
 // An index.html cached before the programs split has the tab bar without its
 // id; finding it by class too lets this script run under that old page.
-function tabbarElement() {
+function tabbarElement() { // KARTA:flikrad-hitta
   return document.getElementById('tabbar') || document.querySelector('.tabbar');
 }
 
-function renderTabbar() {
+function renderTabbar() { // KARTA:flikrad
   const bar = tabbarElement();
   if (!bar) return;
   const onProgram = currentView === 'program' || currentView === 'day';
@@ -675,7 +675,7 @@ function renderTabbar() {
   ].join('');
 }
 
-function render() {
+function render() { // KARTA:rendera
   if (!getProgram(currentProgramId)) currentProgramId = state.programs[0].id;
   if (currentView === 'day' && !selectedDayKey) currentView = 'program';
   renderTabbar();
@@ -688,7 +688,7 @@ function render() {
   attachViewHandlers();
 }
 
-function renderSaveWarning() {
+function renderSaveWarning() { // KARTA:sparvarning
   if (storageLocked) return '<div class="save-warning">⚠️ Saving is paused to protect saved data the app couldn\'t read. Changes are kept only while the app stays open.</div>';
   if (unsavedChanges) return '<div class="save-warning">⚠️ Not saved — the app\'s storage is full or unavailable. Changes are kept while the app stays open, and saving is retried when you come back to it.</div>';
   return '';
@@ -696,7 +696,7 @@ function renderSaveWarning() {
 
 // ---------- WARNINGS BADGE (compact, click to see the list in a popup) ----------
 
-function renderWarningBadge(warnings, scope) {
+function renderWarningBadge(warnings, scope) { // KARTA:varningsmarke
   if (warnings.length === 0) return '';
   const label = warnings.length === 1 ? '1 warning' : `${warnings.length} warnings`;
   return `<button type="button" class="warning-badge" data-warnings-scope="${scope}">⚠️ ${label}</button>`;
@@ -713,7 +713,7 @@ function openWarningsModal(warnings) {
 
 // ---------- PROGRAM (WEEK) VIEW ----------
 
-function dayTypeLabel(day) {
+function dayTypeLabel(day) { // KARTA:dagtyp-etikett
   const bits = [];
   if (day.complex) bits.push(`Kettlebell (${day.complex.targetWeightKg}kg)${day.complex.positionOverride ? ` · ${POSITION_LABELS[day.complex.positionOverride]}` : ''}`);
   const cats = new Set(day.activities.map(a => (state.activities[a.activityId] || {}).category).filter(Boolean));
@@ -732,7 +732,7 @@ function dayTypeLabel(day) {
   return bits.join(' + ') || 'Rest';
 }
 
-function renderProgram() {
+function renderProgram() { // KARTA:veckovy
   const program = currentProgram();
   const weekWarnings = getAllWarnings(programView(program)).filter(w => w.scope === 'week');
   const today = todayDayKey();
@@ -759,7 +759,7 @@ function renderProgram() {
 
 // ---------- DAY DETAIL VIEW ----------
 
-function renderDayDetail(dayKey) {
+function renderDayDetail(dayKey) { // KARTA:dagssida
   const program = currentProgram();
   const view = programView(program);
   const day = program.schedule[dayKey];
@@ -837,7 +837,7 @@ function renderDayDetail(dayKey) {
 
 // ---------- COMPLEX EDITOR ----------
 
-function openComplexEditorModal(programId, dayKey) {
+function openComplexEditorModal(programId, dayKey) { // KARTA:redigera-komplex
   const program = getProgram(programId);
   const day = program.schedule[dayKey];
   const html = `
@@ -909,7 +909,7 @@ function openComplexEditorModal(programId, dayKey) {
 
 // ---------- ACTIVITIES EDITOR ----------
 
-function openActivitiesEditorModal(programId, dayKey) {
+function openActivitiesEditorModal(programId, dayKey) { // KARTA:redigera-aktiviteter
   const program = getProgram(programId);
   const day = program.schedule[dayKey];
   const html = `
@@ -968,7 +968,7 @@ function musclesForSelection(view) {
     : getDayMuscles(view, muscleViewState.selectedDay);
 }
 
-function renderMuscles() {
+function renderMuscles() { // KARTA:muskelvy
   const program = currentProgram();
   const view = programView(program);
   const coverage = getWeeklyCoverage(view);
@@ -1020,7 +1020,7 @@ function renderMuscles() {
 
 // ---------- MORE VIEW (pending changes, libraries, backup) ----------
 
-function renderMore() {
+function renderMore() { // KARTA:mer-vy
   return `
     <h2>More</h2>
 
@@ -1091,7 +1091,7 @@ function suggestExerciseName(movementIds) {
   return movementIds.map(id => (state.movements[id] || {}).name || '?').join(' to ');
 }
 
-function openExerciseEditorModal(exerciseId) {
+function openExerciseEditorModal(exerciseId) { // KARTA:redigera-ovning
   const existing = exerciseId ? state.exercises[exerciseId] : null;
   const activeExercises = Object.values(state.exercises).filter(e => e.status === 'active' && e.id !== exerciseId);
 
@@ -1193,7 +1193,7 @@ function openExerciseEditorModal(exerciseId) {
   });
 }
 
-function openMovementEditorModal() {
+function openMovementEditorModal() { // KARTA:redigera-rorelse
   const html = `
     <p class="modal-title">Add movement</p>
     <div class="modal-section">
@@ -1246,7 +1246,7 @@ function openMovementEditorModal() {
 
 // ---------- BACKUP / RESTORE ----------
 
-async function exportData() {
+async function exportData() { // KARTA:export
   const dataStr = JSON.stringify(state, null, 2);
   const filename = `kbtracker-backup-${todayStr()}.json`;
   const blob = new Blob([dataStr], { type: 'application/json' });
@@ -1269,7 +1269,7 @@ async function exportData() {
 }
 
 // Old backups (one weekly schedule) are upgraded the same way stored data is.
-function importDataFile(file) {
+function importDataFile(file) { // KARTA:import
   const reader = new FileReader();
   reader.onload = () => {
     let migrated = null;
@@ -1288,7 +1288,7 @@ function importDataFile(file) {
 
 // ---------- MODAL (shared) ----------
 
-function openModal(html) {
+function openModal(html) { // KARTA:modal
   document.getElementById('modal-content').innerHTML = html;
   document.getElementById('modal-overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -1300,7 +1300,7 @@ function closeModal() {
 }
 function isModalOpen() { return document.getElementById('modal-overlay').classList.contains('open'); }
 
-function refreshFromExternalChange() {
+function refreshFromExternalChange() { // KARTA:appbyte-omladdning
   // Edits that never reached storage must not be replaced by the older
   // stored copy: retry the save, and keep memory if it still fails.
   if (unsavedChanges) {
@@ -1315,7 +1315,7 @@ function refreshFromExternalChange() {
 
 // ---------- EVENT WIRING ----------
 
-function attachViewHandlers() {
+function attachViewHandlers() { // KARTA:handelser
   const program = currentProgram();
 
   // Warnings badge (program week + day detail)
@@ -1407,7 +1407,7 @@ function attachViewHandlers() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () => { // KARTA:uppstart
   const prefs = loadUiPrefs();
   currentProgramId = prefs.programId && getProgram(prefs.programId) ? prefs.programId : state.programs[0].id;
   if (['program', 'muscles', 'more'].includes(prefs.view)) currentView = prefs.view;

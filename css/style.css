@@ -18,7 +18,7 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-html, body {
+html, body { /* KARTA:css-sida */
   min-height: 100%;
   overflow-x: hidden;
 }
@@ -40,7 +40,7 @@ h1, h2, h3 { font-family: 'DM Serif Display', serif; color: var(--ink); }
 
 #view { padding: 20px 16px 24px; max-width: 720px; margin: 0 auto; }
 
-/* ── TOP BAR ── */
+/* ── TOP BAR ── */ /* KARTA:css-toppfalt */
 .topbar {
   padding: env(safe-area-inset-top, 0) 16px 10px;
   padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
@@ -50,7 +50,7 @@ h1, h2, h3 { font-family: 'DM Serif Display', serif; color: var(--ink); }
 .topbar h1 { font-size: 1.3rem; color: var(--paper); }
 .topbar p { font-size: 0.78rem; color: rgba(245,243,239,0.75); margin-top: 2px; }
 
-/* ── BOTTOM NAV ── */
+/* ── BOTTOM NAV ── */ /* KARTA:css-flikrad */
 .tabbar {
   position: fixed; bottom: 0; left: 0; right: 0;
   display: flex; background: white; border-top: 1px solid var(--border);
@@ -64,7 +64,7 @@ h1, h2, h3 { font-family: 'DM Serif Display', serif; color: var(--ink); }
 .tabbar button .icon { font-size: 1.25rem; }
 .tabbar button.active { color: var(--accent); font-weight: 600; }
 
-/* ── CARDS / GENERIC ── */
+/* ── CARDS / GENERIC ── */ /* KARTA:css-allmant */
 .card {
   background: white; border: 1px solid var(--border); border-radius: 12px;
   padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 6px rgba(0,0,0,0.05);
@@ -110,7 +110,7 @@ textarea.field {
   font-family: 'Inter', sans-serif; font-size: 16px; background: white; resize: vertical; min-height: 60px;
 }
 
-/* ── WEEK VIEW ── */
+/* ── WEEK VIEW ── */ /* KARTA:css-veckovy */
 .day-row {
   display: flex; align-items: center; gap: 12px; width: 100%;
   background: white; border: 1px solid var(--border); border-radius: 10px;
@@ -130,7 +130,7 @@ textarea.field {
   background: var(--accent); color: white; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
 }
 
-/* ── DAY DETAIL ── */
+/* ── DAY DETAIL ── */ /* KARTA:css-dagssida */
 .exercise-row, .activity-row {
   display: flex; align-items: flex-start; gap: 10px; width: 100%;
   background: white; border: 1px solid var(--border); border-radius: 10px;
@@ -180,7 +180,7 @@ textarea.field {
   padding: 10px 12px; font-size: 0.82rem; color: #1F5546; margin-top: 10px; line-height: 1.5;
 }
 
-/* ── MODAL ── */
+/* ── MODAL ── */ /* KARTA:css-modal */
 .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(20,20,20,0.45); z-index: 100; backdrop-filter: blur(2px); }
 .modal-overlay.open { display: flex; align-items: flex-end; justify-content: center; }
 .modal-box {
@@ -204,7 +204,7 @@ textarea.field {
   color: var(--muted); margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid var(--border);
 }
 
-/* ── ORDERED PICKER (search-to-add + up/down arrows, no drag-and-drop) ── */
+/* ── ORDERED PICKER (search-to-add + up/down arrows, no drag-and-drop) ── */ /* KARTA:css-valjare */
 .picker-rows { margin-top: 8px; }
 .picker-row {
   display: flex; align-items: center; gap: 6px; background: white; border: 1px solid var(--border);
@@ -233,7 +233,7 @@ textarea.field {
 .picker-row .timing-select { margin-left: 6px; width: auto; flex: 0 0 auto; }
 .picker-row .picker-row-name { overflow-wrap: anywhere; }
 
-/* ── BODY MAP ── */
+/* ── BODY MAP ── */ /* KARTA:css-kroppskarta */
 .segmented { display: flex; background: white; border: 1px solid var(--border); border-radius: 10px; padding: 3px; margin-bottom: 12px; }
 .segmented button {
   flex: 1; border: none; background: none; padding: 8px; border-radius: 8px;
@@ -257,7 +257,7 @@ svg.bodymap .muscle-layer [data-muscle] { stroke: rgba(255,255,255,0.6); stroke-
 .coverage-dot.s { background: var(--muscle-secondary); }
 .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 16px; }
 
-/* ── PENDING CHANGES ── */
+/* ── PENDING CHANGES ── */ /* KARTA:css-vantande */
 .pending-item { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
 .pending-item .pi-text { font-size: 0.85rem; line-height: 1.5; }
 .pending-item .pi-actions { display: flex; gap: 8px; margin-top: 8px; }
