@@ -47,7 +47,8 @@ h1, h2, h3 { font-family: 'DM Serif Display', serif; color: var(--ink); }
   background: var(--ink);
   color: var(--paper);
 }
-.topbar h1 { font-size: 1.3rem; color: var(--paper); }
+.topbar h1 { font-size: 1.3rem; color: var(--paper); display: flex; align-items: center; gap: 8px; }
+.topbar .topbar-icon { width: 22px; height: 22px; color: var(--amber); stroke-width: 2.2; }
 .topbar p { font-size: 0.78rem; color: rgba(245,243,239,0.75); margin-top: 2px; }
 
 /* ── BOTTOM NAV ── */ /* KARTA:css-flikrad */
@@ -61,10 +62,13 @@ h1, h2, h3 { font-family: 'DM Serif Display', serif; color: var(--ink); }
   font-family: 'Inter', sans-serif; font-size: 0.68rem; color: var(--muted);
   display: flex; flex-direction: column; align-items: center; gap: 3px;
 }
-.tabbar button .icon { font-size: 1.25rem; }
+.tabbar button .icon { width: 24px; height: 24px; }
+.tabbar button .icon-number { font-family: 'Inter', sans-serif; font-size: 8.5px; font-weight: 700; fill: currentColor; stroke: none; }
 .tabbar button.active { color: var(--accent); font-weight: 600; }
 
 /* ── CARDS / GENERIC ── */ /* KARTA:css-allmant */
+/* Line icons from js/icons.js: sized by the surrounding text unless set. */
+.icon { width: 1.1em; height: 1.1em; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.18em; }
 .card {
   background: white; border: 1px solid var(--border); border-radius: 12px;
   padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 6px rgba(0,0,0,0.05);
@@ -122,7 +126,10 @@ textarea.field {
 }
 .day-row .day-main { flex: 1; min-width: 0; }
 .day-row .day-name { font-weight: 600; font-size: 0.95rem; }
-.day-row .day-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+.day-row .day-abbr.light { background: var(--paper); color: var(--iron); border: 1px solid var(--border); }
+.day-tags { display: flex; flex-wrap: wrap; gap: 3px 10px; margin-top: 4px; }
+.day-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 0.76rem; color: var(--muted); }
+.day-tag .icon { width: 14px; height: 14px; color: var(--iron); }
 .day-row .day-weight { font-size: 0.85rem; font-weight: 600; color: var(--accent); flex-shrink: 0; }
 .day-row.is-today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .today-pill {
@@ -139,9 +146,17 @@ textarea.field {
 .exercise-row .ex-main, .activity-row .act-main { flex: 1; min-width: 0; }
 .exercise-row .ex-name, .activity-row .act-name { font-weight: 600; font-size: 0.92rem; }
 .exercise-row .ex-sub, .activity-row .act-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
-.exercise-row > .remove-btn, .activity-row > .remove-btn {
-  background: none; border: none; color: #922B21; font-size: 1rem; padding: 2px 4px 6px 10px; flex-shrink: 0;
+/* Order number (complex) or type icon (extras) in front of each row */
+.row-mark {
+  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink); color: white; font-size: 0.75rem; font-weight: 700;
 }
+.row-mark-icon { background: var(--paper); color: var(--iron); border: 1px solid var(--border); }
+.row-mark-icon .icon { width: 15px; height: 15px; }
+.day-notes { background: white; border: 1px solid var(--border); border-left: 3px solid var(--amber); border-radius: 0 10px 10px 0; padding: 10px 12px; margin: 6px 0 14px; }
+.day-notes p { font-size: 0.8rem; line-height: 1.5; color: var(--iron); }
+.day-notes p + p { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
 
 /* Collapsible how-to text under an exercise or activity */
 .how-to { margin-top: 6px; }
@@ -165,12 +180,15 @@ textarea.field {
 
 .warning-badge {
   display: inline-flex; align-items: center; gap: 6px;
-  background: #FDECEA; border: 1px solid #F3C6C0; color: #922B21;
+  background: #FBF1D9; border: 1px solid #E8D29A; color: #7A5800;
   border-radius: 8px; padding: 9px 14px; font-size: 0.85rem; font-weight: 600;
   font-family: 'Inter', sans-serif; margin: 4px 0 14px;
 }
+.warning-badge.info-only { background: white; border-color: var(--border); color: var(--muted); font-weight: 500; }
 .modal-close.danger { background: #F6DAD3; color: #922B21; }
 
+.modal-warning, .modal-info { display: flex; gap: 8px; align-items: flex-start; }
+.modal-warning .icon, .modal-info .icon { margin-top: 2px; }
 .modal-warning {
   background: #FDECEA; border-left: 3px solid #C0392B; border-radius: 0 6px 6px 0;
   padding: 10px 12px; font-size: 0.82rem; color: #922B21; margin-top: 10px; line-height: 1.5;
@@ -240,11 +258,22 @@ textarea.field {
   font-family: 'Inter', sans-serif; font-size: 0.85rem; color: var(--muted);
 }
 .segmented button.active { background: var(--ink); color: white; font-weight: 600; }
-.bodymap-controls { display: flex; gap: 8px; margin-bottom: 14px; align-items: center; justify-content: center; flex-wrap: wrap; }
 .bodymap-wrap { display: flex; justify-content: center; margin-bottom: 8px; }
-svg.bodymap { width: 100%; max-width: 220px; height: auto; }
-svg.bodymap .silhouette { fill: var(--body-fill); stroke: var(--body-stroke); stroke-width: 1.5; }
-svg.bodymap .muscle-layer [data-muscle] { stroke: rgba(255,255,255,0.6); stroke-width: 1.5; transition: fill 0.2s; fill: var(--muscle-none); }
+svg.bodymap { width: 100%; max-width: 360px; height: auto; }
+svg.bodymap .silhouette { fill: var(--body-fill); stroke: var(--body-stroke); stroke-width: 1.2; stroke-linejoin: round; }
+svg.bodymap .body-line { fill: none; stroke: var(--body-stroke); stroke-width: 1.2; }
+svg.bodymap .muscle-layer [data-muscle] {
+  fill: var(--muscle-none); stroke: var(--paper); stroke-width: 1.2; stroke-linejoin: round;
+  transition: fill 0.2s; cursor: pointer;
+}
+svg.bodymap .muscle-layer [data-muscle]:hover { opacity: 0.8; }
+svg.bodymap .bodymap-label { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; fill: var(--muted); text-anchor: middle; letter-spacing: 0.06em; text-transform: uppercase; }
+.bodymap-hint { text-align: center; font-size: 0.72rem; color: var(--muted); margin: -4px 0 12px; }
+.muscle-day { margin-top: 12px; }
+.muscle-day-name { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.muscle-item { display: flex; align-items: center; gap: 8px; background: white; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 4px; font-size: 0.85rem; }
+.muscle-item .swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.muscle-item .muscle-role { margin-left: auto; font-size: 0.7rem; color: var(--muted); }
 .bodymap-legend { display: flex; gap: 16px; justify-content: center; font-size: 0.75rem; color: var(--muted); margin-bottom: 16px; }
 .bodymap-legend .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
 

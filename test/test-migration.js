@@ -9,7 +9,7 @@ const assert = require('assert');
 
 const dir = process.argv[2] || path.join(__dirname, '..');
 const realBackupPath = process.argv[3];
-const FILES = ['muscles', 'seed-movements', 'seed-activities', 'seed-program', 'coverage', 'warnings', 'bodymap', 'app']
+const FILES = ['muscles', 'seed-movements', 'seed-activities', 'seed-program', 'coverage', 'warnings', 'bodymap', 'icons', 'app']
   .map(f => path.join(dir, 'js', `${f}.js`));
 const BASE_CODE = FILES.map(f => fs.readFileSync(f, 'utf8')).join('\n;\n');
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -50,12 +50,12 @@ function bootAsScripts(opts = {}, codeFor = () => null) {
 // v1) and the one that added the programs (schema v2).
 const FIRST_RELEASE = '9d3a0c5';
 const PROGRAMS_RELEASE = '0e43673';
-const releaseFile = (commit, rel) => require('child_process').execFileSync('git', ['show', `${commit}:${rel}`], { cwd: process.env.KB_REPO || dir, encoding: 'utf8' });
+const releaseFile = (commit, rel) => require('child_process').execFileSync('git', ['show', `${commit}:${rel}`], { cwd: process.env.KB_REPO || dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 // Runs an earlier release's scripts on the given storage, like opening that
 // release on the phone; save: true also saves once (a fresh install only
 // writes on its first save).
 function runRelease(commit, storage, { save = false } = {}) {
-  const env = bootAsScripts({ storage }, name => releaseFile(commit, `js/${name}`));
+  const env = bootAsScripts({ storage }, name => { try { return releaseFile(commit, `js/${name}`); } catch (e) { return '/* not in this release */'; } });
   assert.deepStrictEqual(env.errors, [], `${commit} boots`);
   if (save) vm.runInContext('saveState()', env.sandbox);
   return env;
@@ -222,11 +222,11 @@ function expectedAsRun(schedule) {
 }
 
 // Rows of a rendered day page, one per complex exercise (each cut at its
-// remove button, so the last row doesn't run on into the extras below).
+// next section, so the last row doesn't run on into the extras below).
 function exerciseRows(api, programId, dayKey) {
   api.setView(programId, 'day', dayKey);
   return api.renderDayDetail(dayKey).split('<div class="exercise-row">').slice(1)
-    .map(chunk => chunk.slice(0, chunk.indexOf('data-remove-exercise')));
+    .map(chunk => chunk.split(/<div class="(?:section-title|action-row)"/)[0]);
 }
 
 test('v1 phone data migrates to two programs without losing anything', () => {

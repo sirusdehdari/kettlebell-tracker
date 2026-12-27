@@ -12,13 +12,18 @@ function checkDayRedundancy(view, dayKey) { // KARTA:varning-dubbel
   const day = view.schedule[dayKey];
   if (!dayHasComplexOrActivities(day)) return [];
   const contributors = {}; // muscleKey -> [labels]
+  // The complex is one block of work: in a full-body complex several of its
+  // exercises share muscles on purpose, so it counts once. The warning is for
+  // the complex and an extra (or two extras) loading the same muscle, and it
+  // is a note, not a warning: a core finisher after the complex is a choice.
   if (day.complex) {
+    const complexMuscles = new Set();
     day.complex.exerciseIds.forEach(id => {
       const exercise = view.exercises[id];
       if (!exercise || exercise.status !== 'active') return;
-      const { primary } = getExerciseMuscles(exercise, view.movements);
-      primary.forEach(m => { (contributors[m] = contributors[m] || []).push(exercise.name); });
+      getExerciseMuscles(exercise, view.movements).primary.forEach(m => complexMuscles.add(m));
     });
+    complexMuscles.forEach(m => { (contributors[m] = contributors[m] || []).push('the complex'); });
   }
   day.activities.forEach(a => {
     const activity = view.activities[a.activityId];
@@ -29,8 +34,8 @@ function checkDayRedundancy(view, dayKey) { // KARTA:varning-dubbel
   Object.entries(contributors).forEach(([muscle, names]) => {
     if (names.length >= 2) {
       warnings.push({
-        id: `redundancy-${dayKey}-${muscle}`, severity: 'warn', scope: 'day', dayKey,
-        message: `${MUSCLE_LABELS[muscle]} is hit as primary by ${names.length} things today (${names.join(', ')}) — possibly redundant.`
+        id: `redundancy-${dayKey}-${muscle}`, severity: 'info', scope: 'day', dayKey,
+        message: `${MUSCLE_LABELS[muscle]} is primary for ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} today — possibly more than needed.`
       });
     }
   });

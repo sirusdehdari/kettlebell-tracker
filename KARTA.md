@@ -17,7 +17,8 @@ Tester: `node test/test-migration.js . <backup.json>` och `node test/check-integ
 | `js/seed-program.js` | Övningar, Program 1-seed, Program 2, programuppdateringar | KARTA:ovningar |
 | `js/coverage.js` | Muskelberäkningar per övning, dag och vecka | KARTA:dagens-muskler |
 | `js/warnings.js` | Regelbaserade varningar | KARTA:varningar |
-| `js/bodymap.js` | Kroppskartans SVG och färgläggning | KARTA:kroppskarta-svg |
+| `js/bodymap.js` | Kroppskartans SVG (fram och bak bredvid varandra) och färgläggning | KARTA:kroppskarta-svg |
+| `js/icons.js` | Linjeikoner i stället för emoji (flikrad, veckolista, dagssida, varningar) | KARTA:ikoner |
 | `css/style.css` | All stil, i avsnitt | KARTA:css-sida |
 | `sw.js` | Service worker: förhandslagring och nätet först | KARTA:sw-cache |
 | `manifest.json` | PWA-manifest (namn, ikoner, start-url) | |
@@ -63,12 +64,12 @@ Tester: `node test/test-migration.js . <backup.json>` och `node test/check-integ
 - Stil: KARTA:css-flikrad, KARTA:css-toppfalt, KARTA:css-sida (scroll, se B8).
 
 ## Veckovy
-- Kod: KARTA:veckovy, KARTA:dagtyp-etikett.
+- Kod: KARTA:veckovy, KARTA:dagtyp-ikoner (ikonetiketter per dag, sporter med namn), KARTA:dagtyp-etikett (samma sak som text, används som skärmläsartext och i test).
 - Stil: KARTA:css-veckovy.
 - Test: `test/test-migration.js` ("week list").
 
 ## Dagssida
-- Kod: KARTA:dagssida, KARTA:how-to, KARTA:kg-reps-falt, KARTA:spara-kg-reps, KARTA:kroppsvikt-utan-kg, KARTA:rensa-anteckningar, KARTA:sparvarning.
+- Kod: KARTA:dagssida (numrerade övningar, inga snabbborttagningsknappar; borttagning sker i redigeringen), KARTA:how-to, KARTA:kg-reps-falt, KARTA:spara-kg-reps, KARTA:kroppsvikt-utan-kg, KARTA:rensa-anteckningar, KARTA:sparvarning.
 - Stil: KARTA:css-dagssida.
 - Test: `test/test-migration.js` ("bodyweight-only", "kg memos").
 
@@ -77,13 +78,18 @@ Tester: `node test/test-migration.js . <backup.json>` och `node test/check-integ
 - Stil: KARTA:css-modal, KARTA:css-valjare.
 
 ## Muskler och kroppskarta
-- Kod: KARTA:muskelgrupper, KARTA:ovningens-muskler, KARTA:dagens-muskler, KARTA:veckotackning, KARTA:programvy-data, KARTA:muskelvy, KARTA:kroppskarta-svg, KARTA:kroppskarta-farg, KARTA:kroppskarta-sida.
+- Kod: KARTA:muskelgrupper, KARTA:ovningens-muskler, KARTA:dagens-muskler, KARTA:veckotackning, KARTA:programvy-data, KARTA:muskelvy, KARTA:kroppskarta-svg, KARTA:kroppskarta-farg, KARTA:kroppskarta-forklaring, KARTA:muskel-bidrag och KARTA:muskel-ruta (tryck på en muskel: vad tränar den).
 - Stil: KARTA:css-kroppskarta.
 - Test: `test/check-integrity.js` (varje muskel har en yta i kartan).
 
 ## Varningar
-- Kod: KARTA:varningar, KARTA:varning-dubbel, KARTA:varning-lucka, KARTA:varning-belastning, KARTA:varning-intilliggande, KARTA:varningsmarke.
+- Kod: KARTA:varningar, KARTA:varning-dubbel (komplexet räknas som en enhet), KARTA:varning-lucka, KARTA:varning-belastning, KARTA:varning-intilliggande, KARTA:varningsmarke.
 - Test: `test/test-migration.js` ("warnings and muscle coverage run").
+
+## Ikoner
+- Kod: KARTA:ikoner (ritningarna), KARTA:ikon (gör SVG av ett namn). Toppradens kettlebell ligger direkt i KARTA:html-skal.
+- Stil: KARTA:css-allmant (`.icon`), KARTA:css-flikrad.
+- En ny fil som `js/app.js` behöver ska in i `index.html`, KARTA:sw-filer, KARTA:startskydd och testernas fillistor (B6).
 
 ## Mer-fliken, väntande ändringar, export och import
 - Kod: KARTA:mer-vy, KARTA:vantande-andringar, KARTA:export, KARTA:import.

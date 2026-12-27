@@ -26,7 +26,7 @@ const LOCKED_NOTICE = 'Your saved data could not be read, and there was no room 
 // reload when reopened.
 if ([typeof DAY_ORDER, typeof MOVEMENTS, typeof ACTIVITIES, typeof EXERCISES, typeof PROGRAM_2_COMPLEXES, // KARTA:startskydd
   typeof PROGRAM_2_ACTIVITY_CHANGES, typeof PROGRAM_2_DAY_NOTES, typeof PROGRAM_UPDATES, typeof getWeeklyCoverage,
-  typeof getAllWarnings, typeof renderBodyMapSVG].includes('undefined') || !seedFilesBelongTogether()) {
+  typeof getAllWarnings, typeof renderBodyMapSVG, typeof icon, typeof programIcon].includes('undefined') || !seedFilesBelongTogether()) {
   document.addEventListener('DOMContentLoaded', () => {
     const view = document.getElementById('view');
     if (view) view.innerHTML = '<div class="save-warning">Part of the update didn\'t load. Close the app and open it again with a connection — your data is untouched.</div>';
@@ -443,6 +443,15 @@ function uid(prefix) { return `${prefix}-${Date.now()}-${Math.floor(Math.random(
 
 // ---------- SHARED MARKUP ----------
 
+function bodyMapLegendHtml() { // KARTA:kroppskarta-forklaring
+  return `<div class="bodymap-legend">
+      <span><span class="swatch" style="background:var(--muscle-primary)"></span>Primary</span>
+      <span><span class="swatch" style="background:var(--muscle-secondary)"></span>Secondary</span>
+      <span><span class="swatch" style="background:var(--muscle-none)"></span>Not trained</span>
+    </div>
+    <p class="bodymap-hint">Tap a muscle to see what trains it.</p>`;
+}
+
 function renderMuscleSummary(primarySet, secondarySet) {
   const p = [...primarySet], s = [...secondarySet];
   if (p.length === 0 && s.length === 0) return '<p class="empty-state" style="padding:8px">No muscles tagged yet.</p>';
@@ -450,6 +459,24 @@ function renderMuscleSummary(primarySet, secondarySet) {
     ${p.map(m => `<span class="pill" style="background:var(--muscle-primary);color:white">${MUSCLE_LABELS[m]}</span>`).join('')}
     ${s.map(m => `<span class="pill" style="background:var(--muscle-secondary);color:#5a3d00">${MUSCLE_LABELS[m]}</span>`).join('')}
   </div>`;
+}
+
+// The movement line under an exercise's name, unless it only repeats the
+// name ("Gorilla rows" / "Gorilla row").
+function exerciseSubLabelIfNew(exercise) {
+  const sub = exerciseSubLabel(exercise);
+  const norm = t => t.toLowerCase().replace(/s\b/g, '').replace(/[^a-z0-9]/g, '');
+  return norm(sub) === norm(exercise.name) ? '' : sub;
+}
+
+const isRecoveryActivity = a => /^(rehab|stretch)-/.test(a.id);
+
+// Icon for an activity on the day page and in the week list.
+function activityIconName(act) {
+  if (act.category === 'cardio-sport') return 'ball';
+  if (act.category === 'plyometric') return 'jump';
+  if (act.category === 'calisthenics') return 'bar';
+  return isRecoveryActivity(act) ? 'stretch' : 'dumbbell';
 }
 
 function exerciseSubLabel(exercise) {
@@ -630,7 +657,7 @@ function wireOrderedPicker(config) { // KARTA:ordnad-valjare
 let currentView = 'program'; // KARTA:navigeringslage
 let currentProgramId = 'program-1';
 let selectedDayKey = null;
-let muscleViewState = { selectedDay: 'week', side: 'front' };
+let muscleViewState = { selectedDay: 'week' };
 
 function goToProgram(programId) {
   currentProgramId = programId;
@@ -656,7 +683,6 @@ function goToDay(dayKey) {
   window.scrollTo(0, 0);
 }
 
-function programTabIcon(index) { return index < 9 ? `${index + 1}️⃣` : '📅'; }
 
 // An index.html cached before the programs split has the tab bar without its
 // id; finding it by class too lets this script run under that old page.
@@ -669,9 +695,9 @@ function renderTabbar() { // KARTA:flikrad
   if (!bar) return;
   const onProgram = currentView === 'program' || currentView === 'day';
   bar.innerHTML = [
-    ...state.programs.map((p, i) => `<button type="button" data-tab="program" data-program-id="${p.id}" class="${onProgram && p.id === currentProgramId ? 'active' : ''}"><span class="icon">${programTabIcon(i)}</span>${p.name}</button>`),
-    `<button type="button" data-tab="muscles" class="${currentView === 'muscles' ? 'active' : ''}"><span class="icon">💪</span>Muscles</button>`,
-    `<button type="button" data-tab="more" class="${currentView === 'more' ? 'active' : ''}"><span class="icon">⚙️</span>More</button>`
+    ...state.programs.map((p, i) => `<button type="button" data-tab="program" data-program-id="${p.id}" class="${onProgram && p.id === currentProgramId ? 'active' : ''}">${programIcon(i + 1)}<span>${p.name}</span></button>`),
+    `<button type="button" data-tab="muscles" class="${currentView === 'muscles' ? 'active' : ''}">${icon('body')}<span>Muscles</span></button>`,
+    `<button type="button" data-tab="more" class="${currentView === 'more' ? 'active' : ''}">${icon('more')}<span>More</span></button>`
   ].join('');
 }
 
@@ -689,8 +715,8 @@ function render() { // KARTA:rendera
 }
 
 function renderSaveWarning() { // KARTA:sparvarning
-  if (storageLocked) return '<div class="save-warning">⚠️ Saving is paused to protect saved data the app couldn\'t read. Changes are kept only while the app stays open.</div>';
-  if (unsavedChanges) return '<div class="save-warning">⚠️ Not saved — the app\'s storage is full or unavailable. Changes are kept while the app stays open, and saving is retried when you come back to it.</div>';
+  if (storageLocked) return '<div class="save-warning">Saving is paused to protect saved data the app couldn\'t read. Changes are kept only while the app stays open.</div>';
+  if (unsavedChanges) return '<div class="save-warning">Not saved — the app\'s storage is full or unavailable. Changes are kept while the app stays open, and saving is retried when you come back to it.</div>';
   return '';
 }
 
@@ -698,17 +724,20 @@ function renderSaveWarning() { // KARTA:sparvarning
 
 function renderWarningBadge(warnings, scope) { // KARTA:varningsmarke
   if (warnings.length === 0) return '';
-  const label = warnings.length === 1 ? '1 warning' : `${warnings.length} warnings`;
-  return `<button type="button" class="warning-badge" data-warnings-scope="${scope}">⚠️ ${label}</button>`;
+  const warns = warnings.filter(w => w.severity === 'warn').length;
+  const notes = warnings.length - warns;
+  const parts = [];
+  if (warns) parts.push(warns === 1 ? '1 warning' : `${warns} warnings`);
+  if (notes) parts.push(notes === 1 ? '1 note' : `${notes} notes`);
+  return `<button type="button" class="warning-badge ${warns ? '' : 'info-only'}" data-warnings-scope="${scope}">${icon(warns ? 'warning' : 'info')}${parts.join(' · ')}</button>`;
 }
 
 function openWarningsModal(warnings) {
   const html = `
-    <p class="modal-title">Warnings</p>
-    ${warnings.map(w => `<div class="${w.severity === 'warn' ? 'modal-warning' : 'modal-info'}">${w.severity === 'warn' ? '⚠️' : '💡'} ${w.message}</div>`).join('')}
+    <p class="modal-title">Warnings and notes</p>
+    ${[...warnings].sort((a, b) => (a.severity === 'warn' ? 0 : 1) - (b.severity === 'warn' ? 0 : 1)).map(w => `<div class="${w.severity === 'warn' ? 'modal-warning' : 'modal-info'}">${icon(w.severity === 'warn' ? 'warning' : 'info')}<span>${w.message}</span></div>`).join('')}
   `;
   openModal(html);
-  document.getElementById('modal-close').classList.add('danger');
 }
 
 // ---------- PROGRAM (WEEK) VIEW ----------
@@ -725,11 +754,26 @@ function dayTypeLabel(day) { // KARTA:dagtyp-etikett
     // stretch items (ids rehab-*/stretch-*; the app can't create new
     // activities) read as recovery, anything else (e.g. Nordic curls) as extras.
     const extras = day.activities.map(a => state.activities[a.activityId]).filter(a => a && a.category === 'strength-extra');
-    const isRecovery = a => /^(rehab|stretch)-/.test(a.id);
-    if (extras.some(isRecovery)) bits.push('Rehab/stretch');
-    if (extras.some(a => !isRecovery(a))) bits.push('Extras');
+    if (extras.some(isRecoveryActivity)) bits.push('Rehab/stretch');
+    if (extras.some(a => !isRecoveryActivity(a))) bits.push('Extras');
   }
   return bits.join(' + ') || 'Rest';
+}
+
+// Icon tags for a day in the week list, from what is on it.
+function dayTypeBadges(day) { // KARTA:dagtyp-ikoner
+  const acts = day.activities.map(a => state.activities[a.activityId]).filter(Boolean);
+  const badges = [];
+  if (day.complex) badges.push({ icon: 'kettlebell', text: `Kettlebell${day.complex.positionOverride ? ` · ${POSITION_LABELS[day.complex.positionOverride]}` : ''}` });
+  if (acts.some(a => a.category === 'plyometric')) badges.push({ icon: 'jump', text: 'Plyometrics' });
+  if (acts.some(a => a.category === 'calisthenics')) badges.push({ icon: 'bar', text: 'Calisthenics' });
+  if (!day.complex) {
+    const extras = acts.filter(a => a.category === 'strength-extra');
+    if (extras.some(isRecoveryActivity)) badges.push({ icon: 'stretch', text: 'Rehab/stretch' });
+    if (extras.some(a => !isRecoveryActivity(a))) badges.push({ icon: 'dumbbell', text: 'Extras' });
+  }
+  acts.filter(a => a.category === 'cardio-sport').forEach(a => badges.push({ icon: 'ball', text: a.name }));
+  return badges.length ? badges : [{ icon: 'rest', text: 'Rest' }];
 }
 
 function renderProgram() { // KARTA:veckovy
@@ -744,11 +788,11 @@ function renderProgram() { // KARTA:veckovy
         const day = program.schedule[dayKey];
         const isToday = dayKey === today;
         return `
-        <button class="day-row ${isToday ? 'is-today' : ''}" data-day="${dayKey}">
-          <div class="day-abbr">${DAY_LABELS_SHORT[dayKey].toUpperCase()}</div>
+        <button class="day-row ${isToday ? 'is-today' : ''}" data-day="${dayKey}" aria-label="${DAY_LABELS[dayKey]}: ${dayTypeLabel(day)}">
+          <div class="day-abbr ${day.complex ? '' : 'light'}">${DAY_LABELS_SHORT[dayKey].toUpperCase()}</div>
           <div class="day-main">
             <div class="day-name">${DAY_LABELS[dayKey]}${isToday ? '<span class="today-pill">Today</span>' : ''}</div>
-            <div class="day-sub">${dayTypeLabel(day)}</div>
+            <div class="day-tags">${dayTypeBadges(day).map(b => `<span class="day-tag">${icon(b.icon)}${b.text}</span>`).join('')}</div>
           </div>
           ${day.complex ? `<div class="day-weight">${day.complex.targetWeightKg}kg</div>` : ''}
         </button>`;
@@ -767,18 +811,18 @@ function renderDayDetail(dayKey) { // KARTA:dagssida
   const { primary, secondary } = getDayMuscles(view, dayKey);
   const memos = day.memos || {};
 
-  const exerciseRows = day.complex ? day.complex.exerciseIds.map(exId => {
+  const exerciseRows = day.complex ? day.complex.exerciseIds.filter(exId => state.exercises[exId]).map((exId, i) => {
     const ex = state.exercises[exId];
-    if (!ex) return '';
+    const sub = exerciseSubLabelIfNew(ex);
     return `
       <div class="exercise-row">
+        <div class="row-mark">${i + 1}</div>
         <div class="ex-main">
           <div class="ex-name">${ex.name}</div>
-          <div class="ex-sub">${exerciseSubLabel(ex)}</div>
+          ${sub ? `<div class="ex-sub">${sub}</div>` : ''}
           ${howToHtml(ex.notes)}
           ${memoInputsHtml(`ex:${exId}`, memos[`ex:${exId}`], { weight: !isBodyweightOnly(ex), reps: true, weightPlaceholder: day.complex.targetWeightKg })}
         </div>
-        <button type="button" class="remove-btn" data-remove-exercise="${exId}" aria-label="Remove">✕</button>
       </div>`;
   }).join('') : '';
 
@@ -794,13 +838,13 @@ function renderDayDetail(dayKey) { // KARTA:dagssida
       const lf = act.logFields || {};
       return `
       <div class="activity-row">
+        <div class="row-mark row-mark-icon">${icon(activityIconName(act))}</div>
         <div class="act-main">
           <div class="act-name">${act.name}</div>
           <div class="act-sub">${CATEGORY_LABELS[act.category]}${act.impactLevel === 'high' ? ' · high impact' : ''}</div>
           ${howToHtml(act.notes)}
           ${memoInputsHtml(`act:${activityId}`, memos[`act:${activityId}`], { weight: !!lf.weight, reps: !!lf.reps })}
         </div>
-        <button type="button" class="remove-btn" data-remove-activity="${activityId}" aria-label="Remove">✕</button>
       </div>`;
     }).join('');
   }
@@ -808,14 +852,16 @@ function renderDayDetail(dayKey) { // KARTA:dagssida
   return `
     <button class="link-btn" id="back-to-program">← ${program.name}</button>
     <h2>${DAY_LABELS[dayKey]}</h2>
-    ${day.complex && day.complex.focusNote ? `<p class="modal-sub">${day.complex.focusNote}</p>` : ''}
-    ${day.notes ? `<p class="modal-sub">${day.notes}</p>` : ''}
+    ${(day.complex && day.complex.focusNote) || day.notes ? `<div class="day-notes">
+      ${day.complex && day.complex.focusNote ? `<p>${day.complex.focusNote}</p>` : ''}
+      ${day.notes ? `<p>${day.notes}</p>` : ''}
+    </div>` : ''}
 
     ${renderWarningBadge(warnings, 'day')}
 
     ${day.complex ? `
     <div class="section-title" style="margin-top:20px">Kettlebell complex — ${day.complex.targetWeightKg}kg</div>
-    ${day.complex.positionOverride ? `<div class="routine-position"><span class="pill status-future">🧎 Whole routine: ${POSITION_LABELS[day.complex.positionOverride]}</span></div>` : ''}
+    ${day.complex.positionOverride ? `<div class="routine-position"><span class="pill status-future">Whole routine: ${POSITION_LABELS[day.complex.positionOverride]}</span></div>` : ''}
     <p class="memo-hint">Jot down kg and reps if you like — they're kept for next time.</p>
     ${exerciseRows}
     ` : '<div class="empty-state">No kettlebell complex scheduled this day.</div>'}
@@ -823,15 +869,16 @@ function renderDayDetail(dayKey) { // KARTA:dagssida
     ${renderActivityGroup('Before', activityGroups.before)}
     ${renderActivityGroup(day.complex ? 'Extras (after complex)' : 'Activities', activityGroups.standalone.concat(activityGroups.after))}
 
-    <div class="section-title">Muscles targeted today</div>
-    <div class="bodymap-wrap">${renderBodyMapSVG()}</div>
-    ${renderMuscleSummary(primary, secondary)}
-
     <div class="action-row">
       <button class="chip" id="edit-complex-btn">Edit complex</button>
       <button class="chip" id="edit-activities-btn">Edit activities</button>
       <button class="chip" id="reset-day-btn" style="color:#922B21">Reset day</button>
     </div>
+
+    <div class="section-title">Muscles targeted today</div>
+    <div class="bodymap-wrap">${renderBodyMapSVG()}</div>
+    ${bodyMapLegendHtml()}
+    ${renderMuscleSummary(primary, secondary)}
   `;
 }
 
@@ -983,16 +1030,8 @@ function renderMuscles() { // KARTA:muskelvy
     <div class="filter-bar">
       ${['week', ...DAY_ORDER].map(c => `<button class="chip ${muscleViewState.selectedDay === c ? 'active' : ''}" data-muscle-day="${c}">${c === 'week' ? 'Whole week' : DAY_LABELS_SHORT[c]}</button>`).join('')}
     </div>
-    <div class="bodymap-controls">
-      <button class="chip ${muscleViewState.side === 'front' ? 'active' : ''}" data-muscle-side="front">Front</button>
-      <button class="chip ${muscleViewState.side === 'back' ? 'active' : ''}" data-muscle-side="back">Back</button>
-    </div>
     <div class="bodymap-wrap">${renderBodyMapSVG()}</div>
-    <div class="bodymap-legend">
-      <span><span class="swatch" style="background:var(--muscle-primary)"></span>Primary</span>
-      <span><span class="swatch" style="background:var(--muscle-secondary)"></span>Secondary</span>
-      <span><span class="swatch" style="background:var(--muscle-none)"></span>None</span>
-    </div>
+    ${bodyMapLegendHtml()}
     ${renderMuscleSummary(primary, secondary)}
 
     <div class="section-title">Weekly coverage — ${program.name}</div>
@@ -1014,8 +1053,46 @@ function renderMuscles() { // KARTA:muskelvy
     </div>
 
     <div class="section-title">Gaps &amp; notes</div>
-    ${weeklyWarnings.length ? weeklyWarnings.map(w => `<div class="modal-info">💡 ${w.message}</div>`).join('') : '<p class="empty-state">No weekly gaps flagged right now.</p>'}
+    ${weeklyWarnings.length ? weeklyWarnings.map(w => `<div class="modal-info">${icon('info')}<span>${w.message}</span></div>`).join('') : '<p class="empty-state">No weekly gaps flagged right now.</p>'}
   `;
+}
+
+// What trains one muscle on the given days: complex exercises and extras,
+// each marked primary or secondary.
+function muscleContributions(view, dayKeys, muscle) { // KARTA:muskel-bidrag
+  return dayKeys.map(dayKey => {
+    const day = view.schedule[dayKey];
+    const items = [];
+    if (!day) return { dayKey, items };
+    if (day.complex) day.complex.exerciseIds.forEach(id => {
+      const ex = view.exercises[id];
+      if (!ex || ex.status !== 'active') return;
+      const m = getExerciseMuscles(ex, view.movements);
+      if (m.primary.has(muscle)) items.push({ name: ex.name, role: 'primary' });
+      else if (m.secondary.has(muscle)) items.push({ name: ex.name, role: 'secondary' });
+    });
+    day.activities.forEach(a => {
+      const act = view.activities[a.activityId];
+      if (!act) return;
+      if (act.primaryMuscles.includes(muscle)) items.push({ name: act.name, role: 'primary' });
+      else if (act.secondaryMuscles.includes(muscle)) items.push({ name: act.name, role: 'secondary' });
+    });
+    return { dayKey, items };
+  }).filter(r => r.items.length);
+}
+
+function openMuscleModal(program, muscle, dayKeys) { // KARTA:muskel-ruta
+  const rows = muscleContributions(programView(program), dayKeys, muscle);
+  const scope = dayKeys.length === 1 ? DAY_LABELS[dayKeys[0]] : `the week in ${program.name}`;
+  openModal(`
+    <p class="modal-title">${MUSCLE_LABELS[muscle]}</p>
+    <p class="modal-sub">What trains it — ${scope}</p>
+    ${rows.length ? rows.map(r => `
+      <div class="muscle-day">
+        ${dayKeys.length > 1 ? `<div class="muscle-day-name">${DAY_LABELS[r.dayKey]}</div>` : ''}
+        ${r.items.map(i => `<div class="muscle-item"><span class="swatch" style="background:var(--muscle-${i.role})"></span>${i.name}<span class="muscle-role">${i.role}</span></div>`).join('')}
+      </div>`).join('') : '<p class="empty-state">Not trained here.</p>'}
+  `);
 }
 
 // ---------- MORE VIEW (pending changes, libraries, backup) ----------
@@ -1342,24 +1419,6 @@ function attachViewHandlers() { // KARTA:handelser
     program.schedule[selectedDayKey] = { complex: null, activities: [], notes: '', memos: {} };
     saveState(); render();
   });
-  document.querySelectorAll('[data-remove-exercise]').forEach(el => el.addEventListener('click', () => {
-    const day = program.schedule[selectedDayKey];
-    const ex = state.exercises[el.dataset.removeExercise];
-    if (!confirm(`Remove "${ex ? ex.name : 'this exercise'}" from ${DAY_LABELS[selectedDayKey]} in ${program.name}?`)) return;
-    day.complex.exerciseIds = day.complex.exerciseIds.filter(id => id !== el.dataset.removeExercise);
-    if (day.complex.exerciseIds.length === 0) day.complex = null;
-    pruneMemos(day);
-    saveState(); render();
-  }));
-  document.querySelectorAll('[data-remove-activity]').forEach(el => el.addEventListener('click', () => {
-    const day = program.schedule[selectedDayKey];
-    const act = state.activities[el.dataset.removeActivity];
-    if (!confirm(`Remove "${act ? act.name : 'this activity'}" from ${DAY_LABELS[selectedDayKey]} in ${program.name}?`)) return;
-    const idx = day.activities.findIndex(a => a.activityId === el.dataset.removeActivity);
-    if (idx > -1) day.activities.splice(idx, 1);
-    pruneMemos(day);
-    saveState(); render();
-  }));
   document.querySelectorAll('[data-memo-key]').forEach(el => el.addEventListener('input', () => updateMemo(program, selectedDayKey, el)));
 
   // Muscles
@@ -1367,14 +1426,14 @@ function attachViewHandlers() { // KARTA:handelser
     currentProgramId = el.dataset.muscleProgram; saveUiPrefs(); render();
   }));
   document.querySelectorAll('[data-muscle-day]').forEach(el => el.addEventListener('click', () => { muscleViewState.selectedDay = el.dataset.muscleDay; render(); }));
-  document.querySelectorAll('[data-muscle-side]').forEach(el => el.addEventListener('click', () => { muscleViewState.side = el.dataset.muscleSide; render(); }));
   const bodymapSvg = document.getElementById('bodymap-svg');
   if (bodymapSvg) {
-    setBodyMapView(bodymapSvg, muscleViewState.side);
     const view = programView(program);
-    const muscles = currentView === 'muscles' ? musclesForSelection(view)
-      : currentView === 'day' ? getDayMuscles(view, selectedDayKey) : null;
-    if (muscles) colorBodyMap(bodymapSvg, muscles);
+    const days = currentView === 'day' ? [selectedDayKey]
+      : muscleViewState.selectedDay === 'week' ? DAY_ORDER : [muscleViewState.selectedDay];
+    const muscles = currentView === 'muscles' ? musclesForSelection(view) : getDayMuscles(view, selectedDayKey);
+    colorBodyMap(bodymapSvg, muscles);
+    bodymapSvg.querySelectorAll('[data-muscle]').forEach(el => el.addEventListener('click', () => openMuscleModal(program, el.dataset.muscle, days)));
   }
 
   // More

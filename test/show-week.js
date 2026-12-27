@@ -6,7 +6,7 @@ const path = require('path');
 const vm = require('vm');
 const { execFileSync } = require('child_process');
 const [dir, storedPath, via] = process.argv.slice(2);
-const FILES = ['muscles', 'seed-movements', 'seed-activities', 'seed-program', 'coverage', 'warnings', 'bodymap', 'app'];
+const FILES = ['muscles', 'seed-movements', 'seed-activities', 'seed-program', 'coverage', 'warnings', 'bodymap', 'icons', 'app'];
 function run(codeFor, raw) { // KARTA:test-visa-vecka
   const store = new Map([['kbapp_state_v1', raw]]);
   const el = () => ({ innerHTML: '', style: {}, dataset: {}, classList: { add() {}, remove() {}, contains: () => false }, addEventListener() {}, querySelector: () => el(), querySelectorAll: () => [] });
@@ -20,7 +20,7 @@ function run(codeFor, raw) { // KARTA:test-visa-vecka
   return { store, sb };
 }
 let raw = fs.readFileSync(storedPath, 'utf8');
-if (via) raw = run(f => execFileSync('git', ['show', `${via}:js/${f}.js`], { cwd: dir, encoding: 'utf8' }), raw).store.get('kbapp_state_v1');
+if (via) raw = run(f => { try { return execFileSync('git', ['show', `${via}:js/${f}.js`], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return ''; } }, raw).store.get('kbapp_state_v1');
 const { store } = run(f => fs.readFileSync(path.join(dir, 'js', `${f}.js`), 'utf8'), raw);
 const s = JSON.parse(store.get('kbapp_state_v1'));
 console.log(`stored schema ${s.meta.schemaVersion}, updates ${JSON.stringify(s.meta.appliedUpdates)}, history ${s.history.length}`);

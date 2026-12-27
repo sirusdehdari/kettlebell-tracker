@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kbtracker-v3'; // KARTA:sw-cache
+const CACHE_NAME = 'kbtracker-v4'; // KARTA:sw-cache
 // Every entry must exist on the server: cache.addAll() rejects the whole
 // install if a single file 404s.
 const ASSETS = [ // KARTA:sw-filer
@@ -13,6 +13,7 @@ const ASSETS = [ // KARTA:sw-filer
   './js/coverage.js',
   './js/warnings.js',
   './js/bodymap.js',
+  './js/icons.js',
   './js/app.js',
   './icons/icon-192.png',
   './icons/icon-512.png',

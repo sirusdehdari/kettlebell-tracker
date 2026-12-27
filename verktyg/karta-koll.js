@@ -42,10 +42,10 @@ for (const [tag, places] of Object.entries(codeTags)) {
   if (!mapTags.has(tag)) errors.push(`KARTA:${tag} (${places[0]}) saknas i kartan`);
 }
 
-// Filer inom backticks: allt som ser ut som en sökväg med filändelse eller som slutar med /
+// Filer inom backticks: allt som slutar på en filändelse (.js, .css, .html, .md, .json, .png) eller på /
 for (const m of map.matchAll(/`([^`\s]+)`/g)) {
   const p = m[1];
-  if (p.startsWith('KARTA:') || !/(\.[a-z]{2,4}|\/)$/.test(p) || /[*<>]/.test(p)) continue;
+  if (p.startsWith('KARTA:') || !/(\w\.(js|css|html|md|json|png)|\/)$/.test(p) || /[*<>]/.test(p)) continue;
   if (!fs.existsSync(path.join(root, p))) errors.push(`Kartan nämner \`${p}\`, men filen finns inte`);
 }
 
