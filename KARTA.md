@@ -61,7 +61,7 @@ Tester: `node test/test-migration.js . <backup.json>` och `node test/check-integ
 
 ## Navigering och flikrad
 - Kod: KARTA:navigeringslage, KARTA:rendera, KARTA:flikrad, KARTA:flikrad-hitta (fungerar även under gammal index.html), KARTA:uppstart, KARTA:handelser.
-- Stil: KARTA:css-flikrad, KARTA:css-toppfalt, KARTA:css-sida (scroll, se B8).
+- Stil: KARTA:css-flikrad, KARTA:css-toppfalt, KARTA:css-sida (scroll, se B8), KARTA:css-bred-skarm (två spalter på dagssidan och i muskelvyn från 900 px; `render` sätter `body[data-view]`).
 
 ## Veckovy
 - Kod: KARTA:veckovy, KARTA:dagtyp-ikoner (ikonetiketter per dag, sporter med namn), KARTA:dagtyp-etikett (samma sak som text, används som skärmläsartext och i test).
@@ -78,8 +78,8 @@ Tester: `node test/test-migration.js . <backup.json>` och `node test/check-integ
 - Stil: KARTA:css-modal, KARTA:css-valjare.
 
 ## Muskler och kroppskarta
-- Kod: KARTA:muskelgrupper, KARTA:ovningens-muskler, KARTA:dagens-muskler, KARTA:veckotackning, KARTA:programvy-data, KARTA:muskelvy, KARTA:kroppskarta-svg, KARTA:kroppskarta-farg, KARTA:kroppskarta-forklaring, KARTA:muskel-bidrag och KARTA:muskel-ruta (tryck på en muskel: vad tränar den).
-- Stil: KARTA:css-kroppskarta.
+- Kod: KARTA:muskelgrupper, KARTA:ovningens-muskler, KARTA:dagens-muskler, KARTA:veckotackning, KARTA:programvy-data, KARTA:muskelvy, KARTA:kroppskarta-svg, KARTA:kroppskarta-farg, KARTA:kroppskarta-forklaring, KARTA:muskel-bidrag och KARTA:muskel-ruta (tryck på en muskel: vad tränar den), KARTA:vecko-niva (färgskalan för hela veckan: dagar som primär plus halva dagar som sekundär).
+- Stil: KARTA:css-kroppskarta (färgskalan heter `--heat-1` till `--heat-4` i `:root`).
 - Test: `test/check-integrity.js` (varje muskel har en yta i kartan).
 
 ## Varningar
@@ -106,7 +106,7 @@ Tester: `node test/test-migration.js . <backup.json>` och `node test/check-integ
 - Kod: KARTA:test-migrering, KARTA:test-integritet, KARTA:test-mutationer, KARTA:test-visa-vecka, KARTA:dagar.
 
 ## Nästa steg
-Läge 2026-12-27: kartan är byggd. Grafikarbetet görs i ordningen: ny kroppskarta (fram och bak), SVG-ikoner och dagtypsikoner, städad dagssida, färre varningar; därefter veckans muskelbelastning som färgskala, datorlayout och (efter fråga) adduktorer. Inget i arbetet får ändra programmen (B9).
+Läge 2026-12-27: kartan, ny kroppskarta, ikoner, dagssida, varningar, veckans färgskala och datorlayout är klara. Kvar: adduktorer som muskel (ändrar muskeltaggar i biblioteket, frågas först enligt B9) och de inaktuella väntande ändringarna under More.
 
 ## Så hålls kartan uppdaterad
 1. Ändras koden ändras kartan i samma commit: ny funktion får rad och tagg, flyttad funktion flyttad rad, borttagen funktion borttagen rad och tagg.

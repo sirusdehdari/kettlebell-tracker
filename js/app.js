@@ -711,6 +711,7 @@ function render() { // KARTA:rendera
   else if (currentView === 'muscles') html = renderMuscles();
   else if (currentView === 'more') html = renderMore();
   document.getElementById('view').innerHTML = renderSaveWarning() + html;
+  if (document.body.dataset) document.body.dataset.view = currentView;
   attachViewHandlers();
 }
 
@@ -859,6 +860,8 @@ function renderDayDetail(dayKey) { // KARTA:dagssida
 
     ${renderWarningBadge(warnings, 'day')}
 
+    <div class="split">
+    <div class="split-main">
     ${day.complex ? `
     <div class="section-title" style="margin-top:20px">Kettlebell complex — ${day.complex.targetWeightKg}kg</div>
     ${day.complex.positionOverride ? `<div class="routine-position"><span class="pill status-future">Whole routine: ${POSITION_LABELS[day.complex.positionOverride]}</span></div>` : ''}
@@ -874,11 +877,14 @@ function renderDayDetail(dayKey) { // KARTA:dagssida
       <button class="chip" id="edit-activities-btn">Edit activities</button>
       <button class="chip" id="reset-day-btn" style="color:#922B21">Reset day</button>
     </div>
-
+    </div>
+    <aside class="split-side">
     <div class="section-title">Muscles targeted today</div>
     <div class="bodymap-wrap">${renderBodyMapSVG()}</div>
     ${bodyMapLegendHtml()}
     ${renderMuscleSummary(primary, secondary)}
+    </aside>
+    </div>
   `;
 }
 
@@ -1009,6 +1015,24 @@ function openActivitiesEditorModal(programId, dayKey) { // KARTA:redigera-aktivi
 
 // ---------- MUSCLES VIEW ----------
 
+// How much of the week a muscle gets: days as primary plus half a day per
+// day as secondary, in four steps for the colour scale.
+function weeklyMuscleLevels(view) { // KARTA:vecko-niva
+  const coverage = getWeeklyCoverage(view);
+  return Object.fromEntries(MUSCLE_KEYS.map(k => {
+    const load = coverage[k].primaryCount + coverage[k].secondaryCount / 2;
+    return [k, load === 0 ? 0 : load <= 1 ? 1 : load <= 2 ? 2 : load <= 3 ? 3 : 4];
+  }));
+}
+
+function weeklyLegendHtml() {
+  return `<div class="bodymap-legend heat-legend">
+      <span class="heat-legend-text">Days a week</span>
+      ${['1', '2', '3', '4+'].map((t, i) => `<span><span class="swatch" style="background:var(--heat-${i + 1})"></span>${t}</span>`).join('')}
+    </div>
+    <p class="bodymap-hint">Secondary work counts as half a day. Tap a muscle to see what trains it.</p>`;
+}
+
 function musclesForSelection(view) {
   return muscleViewState.selectedDay === 'week'
     ? mergeMuscleSets(DAY_ORDER.map(d => getDayMuscles(view, d)))
@@ -1021,6 +1045,7 @@ function renderMuscles() { // KARTA:muskelvy
   const coverage = getWeeklyCoverage(view);
   const weeklyWarnings = getAllWarnings(view).filter(w => w.scope === 'week');
   const { primary, secondary } = musclesForSelection(view);
+  const levels = weeklyMuscleLevels(view);
 
   return `
     <h2>Muscles</h2>
@@ -1030,14 +1055,17 @@ function renderMuscles() { // KARTA:muskelvy
     <div class="filter-bar">
       ${['week', ...DAY_ORDER].map(c => `<button class="chip ${muscleViewState.selectedDay === c ? 'active' : ''}" data-muscle-day="${c}">${c === 'week' ? 'Whole week' : DAY_LABELS_SHORT[c]}</button>`).join('')}
     </div>
+    <div class="split">
+    <div class="split-main">
     <div class="bodymap-wrap">${renderBodyMapSVG()}</div>
-    ${bodyMapLegendHtml()}
-    ${renderMuscleSummary(primary, secondary)}
+    ${muscleViewState.selectedDay === 'week' ? weeklyLegendHtml() : bodyMapLegendHtml() + renderMuscleSummary(primary, secondary)}
+    </div>
+    <div class="split-side">
 
     <div class="section-title">Weekly coverage — ${program.name}</div>
     <div class="table-wrap">
       <table class="coverage-table">
-        <thead><tr><th>Muscle</th>${DAY_ORDER.map(d => `<th>${DAY_LABELS_SHORT[d]}</th>`).join('')}</tr></thead>
+        <thead><tr><th>Muscle</th>${DAY_ORDER.map(d => `<th>${DAY_LABELS_SHORT[d]}</th>`).join('')}<th title="Days as primary, plus half a day per day as secondary">Days</th></tr></thead>
         <tbody>
           ${MUSCLE_GROUPS.map(m => `
             <tr>
@@ -1047,6 +1075,7 @@ function renderMuscles() { // KARTA:muskelvy
                 const isS = coverage[m.key].secondaryDays.includes(d);
                 return `<td>${isP ? '<span class="coverage-dot p"></span>' : isS ? '<span class="coverage-dot s"></span>' : ''}</td>`;
               }).join('')}
+              <td><span class="coverage-total level-${levels[m.key]}" style="background:var(--heat-${levels[m.key]})">${coverage[m.key].primaryCount + coverage[m.key].secondaryCount / 2}</span></td>
             </tr>`).join('')}
         </tbody>
       </table>
@@ -1054,6 +1083,8 @@ function renderMuscles() { // KARTA:muskelvy
 
     <div class="section-title">Gaps &amp; notes</div>
     ${weeklyWarnings.length ? weeklyWarnings.map(w => `<div class="modal-info">${icon('info')}<span>${w.message}</span></div>`).join('') : '<p class="empty-state">No weekly gaps flagged right now.</p>'}
+    </div>
+    </div>
   `;
 }
 
@@ -1432,7 +1463,8 @@ function attachViewHandlers() { // KARTA:handelser
     const days = currentView === 'day' ? [selectedDayKey]
       : muscleViewState.selectedDay === 'week' ? DAY_ORDER : [muscleViewState.selectedDay];
     const muscles = currentView === 'muscles' ? musclesForSelection(view) : getDayMuscles(view, selectedDayKey);
-    colorBodyMap(bodymapSvg, muscles);
+    const weekly = currentView === 'muscles' && muscleViewState.selectedDay === 'week';
+    colorBodyMap(bodymapSvg, muscles, weekly ? weeklyMuscleLevels(view) : null);
     bodymapSvg.querySelectorAll('[data-muscle]').forEach(el => el.addEventListener('click', () => openMuscleModal(program, el.dataset.muscle, days)));
   }
 
