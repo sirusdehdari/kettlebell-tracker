@@ -106,7 +106,7 @@ Tester: `node test/test-migration.js . <backup.json>` och `node test/check-integ
 - Kod: KARTA:test-migrering, KARTA:test-integritet, KARTA:test-mutationer, KARTA:test-visa-vecka, KARTA:dagar.
 
 ## Nästa steg
-Läge 2026-12-27: kartan, ny kroppskarta, ikoner, dagssida, varningar, veckans färgskala och datorlayout är klara. Kvar: adduktorer som muskel (ändrar muskeltaggar i biblioteket, frågas först enligt B9) och de inaktuella väntande ändringarna under More.
+Läge 2026-12-27: kartan, ny kroppskarta, ikoner, dagssida, varningar, veckans färgskala och datorlayout är klara. Adduktorer läggs inte till (B10). De inaktuella väntande ändringarna under More tar användaren bort själv med Drop.
 
 ## Så hålls kartan uppdaterad
 1. Ändras koden ändras kartan i samma commit: ny funktion får rad och tagg, flyttad funktion flyttad rad, borttagen funktion borttagen rad och tagg.

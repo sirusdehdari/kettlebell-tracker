@@ -28,3 +28,6 @@ Uppkopplad hämtar appen alltid senaste filerna och sparar dem för offlinebruk 
 
 ## B9 Grafikarbetet ändrar inte användarens program (2026-12-27)
 Användaren bad om förbättringar av grafiken med kravet att det nuvarande kettlebellprogrammet inte ändras. Arbetet lägger därför inte till någon `PROGRAM_UPDATES`, höjer inte `SCHEMA_VERSION` och ändrar inte övningar, vikter, dagar, extraövningar eller noteringar i Program 1 eller Program 2. Ändringar i hur data visas, och i varningar som beräknas vid visning, är tillåtna. En ändring av biblioteksdata som påverkar kroppskartan, till exempel nya muskeltaggar, frågas om först.
+
+## B10 Adduktorer läggs inte till som muskel (2026-12-27)
+Användaren valde att avstå. Copenhagen-plankan märks fortsatt som sneda magmuskler, med sätet och magen som sekundära muskler, och muskellistan i `js/muscles.js` är oförändrad.
